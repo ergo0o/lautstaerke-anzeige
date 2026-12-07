@@ -126,27 +126,30 @@
     }
 
     function playReminderSound() {
+      // Kurzer, klarer Doppelalarm (ca. 0,48 s), mit begrenzter Lautstärke
+      // und weichen Übergängen gegen unangenehmes Knacken.
       try {
         const Context = window.AudioContext || window.webkitAudioContext;
         if (!Context) return;
         if (!audioContext) audioContext = new Context();
         if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
-        const now = audioContext.currentTime + 0.02;
-        [{frequency:660,start:0,duration:.26},{frequency:880,start:.22,duration:.34}].forEach(note => {
+        const now = audioContext.currentTime + 0.025;
+        [{frequency:880,start:0,duration:.16},{frequency:880,start:.24,duration:.20}].forEach(note => {
           const osc = audioContext.createOscillator();
           const gain = audioContext.createGain();
-          osc.type = 'sine';
+          osc.type = 'square';
           osc.frequency.setValueAtTime(note.frequency, now + note.start);
           gain.gain.setValueAtTime(.0001, now + note.start);
-          gain.gain.exponentialRampToValueAtTime(.055, now + note.start + .045);
+          gain.gain.linearRampToValueAtTime(.035, now + note.start + .012);
+          gain.gain.setValueAtTime(.035, now + note.start + note.duration - .024);
           gain.gain.exponentialRampToValueAtTime(.0001, now + note.start + note.duration);
           osc.connect(gain);
           gain.connect(audioContext.destination);
           osc.start(now + note.start);
-          osc.stop(now + note.start + note.duration + .02);
+          osc.stop(now + note.start + note.duration + .015);
         });
       } catch (error) {
-        console.warn('Hinweiston konnte nicht abgespielt werden.', error);
+        console.warn('Alarmton konnte nicht abgespielt werden.', error);
       }
     }
 
