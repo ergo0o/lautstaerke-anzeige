@@ -4,262 +4,155 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lautstärke</title>
-
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      margin: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: Arial, sans-serif;
-    }
-
-    body {
-      transition: background-color 0.3s ease;
-    }
-
-    /* HINTERGRUNDFARBEN */
-
-    body.ruhe {
-      background-color: #000000;
-    }
-
-    body.fluestern {
-      background-color: #950606;
-    }
-
-    body.sprechen {
-      background-color: #CC7722;
-    }
-
-    /* REGLER UNTEN RECHTS */
-
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; font-family: Arial, sans-serif; }
+    body { transition: background-color 0.3s ease; }
+    body.ruhe { background-color: #000000; }
+    body.fluestern { background-color: #950606; }
+    body.sprechen { background-color: #CC7722; }
     .regler {
-      position: fixed;
-      right: 1.5vw;
-      bottom: 1.5vw;
-
+      position: fixed; right: 1.5vw; bottom: 1.5vw;
       width: clamp(320px, 24vw, 460px);
-
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-
-      padding: 14px;
-
-      background: rgba(255, 255, 255, 0.94);
-
-      border-radius: 18px;
-
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
-
-      z-index: 10;
+      display: flex; flex-direction: column; gap: 12px; padding: 14px;
+      background: rgba(255, 255, 255, 0.94); border-radius: 18px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28); z-index: 10;
     }
-
-    /* EINZELNE KNÖPFE */
-
     .knopf {
-      width: 100%;
-      min-height: 95px;
-
-      display: flex;
-      align-items: center;
-
-      gap: 16px;
-
-      padding: 10px 14px;
-
-      background: white;
-
-      border-radius: 14px;
-      border: 4px solid #cccccc;
-
-      cursor: pointer;
-
-      font-size: clamp(24px, 1.8vw, 34px);
-      font-weight: 800;
-
+      width: 100%; min-height: 95px; display: flex; align-items: center; gap: 16px;
+      padding: 10px 14px; background: white; border-radius: 14px;
+      border: 4px solid #cccccc; cursor: pointer;
+      font-size: clamp(24px, 1.8vw, 34px); font-weight: 800;
       text-align: left;
-
-      transition:
-        transform 0.15s ease,
-        background-color 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease;
+      transition: transform 0.15s ease, background-color 0.2s ease,
+                  color 0.2s ease, border-color 0.2s ease;
     }
-
-    .knopf:hover {
-      transform: scale(1.02);
-    }
-
-    /* BILDER IN DEN KNÖPFEN */
-
-    .knopf img {
-      width: 82px;
-      height: 82px;
-
-      object-fit: cover;
-
-      border-radius: 10px;
-
-      flex-shrink: 0;
-
-      background-color: white;
-    }
-
-    /* BESCHRIFTUNG */
-
-    .knopf span {
-      flex: 1;
-      line-height: 1.1;
-    }
-
-    /* FARBEN DER DREI KNÖPFE */
-
-    .knopf-ruhe {
-      border-color: #000000;
-      color: #000000;
-    }
-
-    .knopf-fluestern {
-      border-color: #950606;
-      color: #950606;
-    }
-
-    .knopf-sprechen {
-      border-color: #CC7722;
-      color: #8A4F14;
-    }
-
-    /* AKTIVER KNOPF */
-
-    body.ruhe .knopf-ruhe {
-      background-color: #000000;
-      color: #ffffff;
-      border-color: #000000;
-    }
-
-    body.fluestern .knopf-fluestern {
-      background-color: #950606;
-      color: #ffffff;
-      border-color: #950606;
-    }
-
-    body.sprechen .knopf-sprechen {
-      background-color: #CC7722;
-      color: #222222;
-      border-color: #CC7722;
-    }
-
-    /* KLEINERE BILDSCHIRME */
-
+    .knopf:hover { transform: scale(1.02); }
+    .knopf img { width: 82px; height: 82px; object-fit: cover; border-radius: 10px; flex-shrink: 0; background-color: white; }
+    .knopf span { flex: 1; line-height: 1.1; }
+    .knopf-ruhe { border-color: #000000; color: #000000; }
+    .knopf-fluestern { border-color: #950606; color: #950606; }
+    .knopf-sprechen { border-color: #CC7722; color: #8A4F14; }
+    body.ruhe .knopf-ruhe { background-color: #000000; color: #ffffff; border-color: #000000; }
+    body.fluestern .knopf-fluestern { background-color: #950606; color: #ffffff; border-color: #950606; }
+    body.sprechen .knopf-sprechen { background-color: #CC7722; color: #222222; border-color: #CC7722; }
     @media (max-width: 700px) {
+      .regler { width: 300px; right: 12px; bottom: 12px; }
+      .knopf { min-height: 82px; font-size: 24px; }
+      .knopf img { width: 68px; height: 68px; }
+    }
 
-      .regler {
-        width: 300px;
-        right: 12px;
-        bottom: 12px;
+    /* Auffälliger, aber ruhiger Hinweis: 4 langsame Pulse in 10 Sekunden. */
+    .knopf.level-reminder {
+      position: relative;
+      z-index: 2;
+      isolation: isolate;
+      animation: lautstaerke-puls 2.5s ease-in-out 4;
+    }
+    .knopf.level-reminder::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 18px;
+      pointer-events: none;
+      border: 4px solid rgba(255, 250, 198, .95);
+      animation: lautstaerke-lichtkranz 2.5s ease-in-out 4;
+    }
+    @keyframes lautstaerke-puls {
+      0%, 100% {
+        transform: scale(1);
+        filter: brightness(1);
+        box-shadow: 0 0 0 0 rgba(255, 231, 92, 0), 0 0 10px 0 rgba(255, 249, 189, .20);
       }
-
-      .knopf {
-        min-height: 82px;
-        font-size: 24px;
+      50% {
+        transform: scale(1.035);
+        filter: brightness(1.30);
+        box-shadow: 0 0 0 9px rgba(255, 236, 115, .98),
+                    0 0 38px 18px rgba(255, 220, 82, .88),
+                    0 0 72px 27px rgba(255, 252, 209, .67);
       }
-
-      .knopf img {
-        width: 68px;
-        height: 68px;
+    }
+    @keyframes lautstaerke-lichtkranz {
+      0%, 100% { opacity: .15; box-shadow: 0 0 0 0 rgba(255, 248, 183, 0); }
+      50% { opacity: 1; box-shadow: 0 0 22px 11px rgba(255, 255, 225, .85); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .knopf.level-reminder { animation: lautstaerke-ruhiges-leuchten 2.5s ease-in-out 4; }
+      .knopf.level-reminder::after { animation: none; opacity: .75; }
+      @keyframes lautstaerke-ruhiges-leuchten {
+        0%, 100% { outline: 3px solid rgba(255, 224, 121, .4); }
+        50% { outline: 7px solid rgba(255, 235, 92, .95); }
       }
     }
   </style>
 </head>
-
 <body class="fluestern">
-
   <div class="regler">
-
-    <button
-      class="knopf knopf-ruhe"
-      type="button"
-      onclick="setLevel('ruhe')"
-    >
-      <img
-        src="./ruhe.png"
-        alt="Symbol für Ruhe"
-      >
+    <button class="knopf knopf-ruhe" type="button" onclick="setLevel('ruhe')" ondblclick="remindLevel('ruhe')">
+      <img src="./ruhe.png" alt="Symbol für Ruhe">
       <span>Ruhe</span>
     </button>
-
-
-    <button
-      class="knopf knopf-fluestern"
-      type="button"
-      onclick="setLevel('fluestern')"
-    >
-      <img
-        src="./fluestern.png"
-        alt="Symbol für Flüstern"
-      >
+    <button class="knopf knopf-fluestern" type="button" onclick="setLevel('fluestern')" ondblclick="remindLevel('fluestern')">
+      <img src="./fluestern.png" alt="Symbol für Flüstern">
       <span>Flüstern</span>
     </button>
-
-
-    <button
-      class="knopf knopf-sprechen"
-      type="button"
-      onclick="setLevel('sprechen')"
-    >
-      <img
-        src="./sprechen.png"
-        alt="Symbol für Sprechen"
-      >
+    <button class="knopf knopf-sprechen" type="button" onclick="setLevel('sprechen')" ondblclick="remindLevel('sprechen')">
+      <img src="./sprechen.png" alt="Symbol für Sprechen">
       <span>Sprechen</span>
     </button>
-
   </div>
-
-
   <script>
     function setLevel(level) {
-
-      document.body.classList.remove(
-        "ruhe",
-        "fluestern",
-        "sprechen"
-      );
-
+      document.body.classList.remove('ruhe', 'fluestern', 'sprechen');
       document.body.classList.add(level);
-
-      localStorage.setItem(
-        "lautstaerkeLevel",
-        level
-      );
+      localStorage.setItem('lautstaerkeLevel', level);
     }
 
-
-    const gespeichert =
-      localStorage.getItem("lautstaerkeLevel");
-
-
-    if (
-      gespeichert === "ruhe" ||
-      gespeichert === "fluestern" ||
-      gespeichert === "sprechen"
-    ) {
-
-      setLevel(gespeichert);
-
-    } else {
-
-      setLevel("fluestern");
-
+    let reminderTimeout = null;
+    let audioContext = null;
+    function remindLevel(level) {
+      setLevel(level);
+      document.querySelectorAll('.knopf').forEach(button => button.classList.remove('level-reminder'));
+      if (reminderTimeout !== null) clearTimeout(reminderTimeout);
+      const active = document.querySelector('.knopf-' + level);
+      if (!active) return;
+      void active.offsetWidth; // Neuen Doppelklick wieder mit vollem Effekt starten.
+      active.classList.add('level-reminder');
+      reminderTimeout = setTimeout(() => {
+        active.classList.remove('level-reminder');
+        reminderTimeout = null;
+      }, 10000);
+      playReminderSound();
     }
+
+    function playReminderSound() {
+      try {
+        const Context = window.AudioContext || window.webkitAudioContext;
+        if (!Context) return;
+        if (!audioContext) audioContext = new Context();
+        if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+        const now = audioContext.currentTime + 0.02;
+        [{frequency:660,start:0,duration:.26},{frequency:880,start:.22,duration:.34}].forEach(note => {
+          const osc = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(note.frequency, now + note.start);
+          gain.gain.setValueAtTime(.0001, now + note.start);
+          gain.gain.exponentialRampToValueAtTime(.055, now + note.start + .045);
+          gain.gain.exponentialRampToValueAtTime(.0001, now + note.start + note.duration);
+          osc.connect(gain);
+          gain.connect(audioContext.destination);
+          osc.start(now + note.start);
+          osc.stop(now + note.start + note.duration + .02);
+        });
+      } catch (error) {
+        console.warn('Hinweiston konnte nicht abgespielt werden.', error);
+      }
+    }
+
+    const gespeichert = localStorage.getItem('lautstaerkeLevel');
+    if (['ruhe', 'fluestern', 'sprechen'].includes(gespeichert)) setLevel(gespeichert);
+    else setLevel('fluestern');
   </script>
-
 </body>
 </html>
