@@ -125,31 +125,51 @@
       playReminderSound();
     }
 
+    let scheduledBirdNotes = [];
+
     function playReminderSound() {
-      // Kurzer, klarer Doppelalarm (ca. 0,48 s), mit begrenzter Lautstärke
-      // und weichen Übergängen gegen unangenehmes Knacken.
+      // Dreimal der originale Vogelruf aus der Hörprobe:
+      // je drei kurze aufsteigende Pfeiftöne, Motivbeginn alle 1,5 Sekunden.
+      // Ein erneuter Doppelklick ersetzt die alte Tonfolge, statt sie zu überlagern.
       try {
         const Context = window.AudioContext || window.webkitAudioContext;
         if (!Context) return;
         if (!audioContext) audioContext = new Context();
         if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+
+        for (const oscillator of scheduledBirdNotes) {
+          try { oscillator.stop(); } catch (_) {}
+        }
+        scheduledBirdNotes = [];
+
         const now = audioContext.currentTime + 0.025;
-        [{frequency:880,start:0,duration:.16},{frequency:880,start:.24,duration:.20}].forEach(note => {
-          const osc = audioContext.createOscillator();
-          const gain = audioContext.createGain();
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(note.frequency, now + note.start);
-          gain.gain.setValueAtTime(.0001, now + note.start);
-          gain.gain.linearRampToValueAtTime(.035, now + note.start + .012);
-          gain.gain.setValueAtTime(.035, now + note.start + note.duration - .024);
-          gain.gain.exponentialRampToValueAtTime(.0001, now + note.start + note.duration);
-          osc.connect(gain);
-          gain.connect(audioContext.destination);
-          osc.start(now + note.start);
-          osc.stop(now + note.start + note.duration + .015);
-        });
+        const birdCall = [
+          {startHz:850, endHz:1200, time:0, duration:0.13},
+          {startHz:1050, endHz:1400, time:0.21, duration:0.16},
+          {startHz:790, endHz:1140, time:0.47, duration:0.16}
+        ];
+        for (let repeat = 0; repeat < 3; repeat++) {
+          const offset = repeat * 1.5;
+          for (const note of birdCall) {
+            const t = now + offset + note.time;
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(note.startHz, t);
+            oscillator.frequency.linearRampToValueAtTime(note.endHz, t + note.duration);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.linearRampToValueAtTime(0.06, t + 0.016);
+            gain.gain.setValueAtTime(0.06, t + note.duration - 0.035);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + note.duration);
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+            oscillator.start(t);
+            oscillator.stop(t + note.duration + 0.01);
+            scheduledBirdNotes.push(oscillator);
+          }
+        }
       } catch (error) {
-        console.warn('Alarmton konnte nicht abgespielt werden.', error);
+        console.warn('Vogelruf konnte nicht abgespielt werden.', error);
       }
     }
 
